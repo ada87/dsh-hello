@@ -18,7 +18,15 @@
     "lib",
     "cordis.patch.yml",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "README.zh.md",
+    "README.ja.md",
+    "README.es.md",
+    "README.fr.md",
+    "README.de.md",
+    "README.ru.md",
+    "README.pt.md",
+    "LICENSE"
   ],
   "keywords": [
     "dsh",
@@ -53,6 +61,10 @@
   },
   "engines": {
     "dsh": ">=0.2.2-0 <0.3.0"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && node build.mjs",
