@@ -1,3 +1,5 @@
+<img alt='Get it on Google Play' src='https://play.google.com/icon.svg' height="128"/>
+
 # DSH Hello
 
 [![npm version](https://img.shields.io/npm/v/dsh-hello?color=3d7bfd)](https://www.npmjs.com/package/dsh-hello)
