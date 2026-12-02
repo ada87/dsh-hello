@@ -18,7 +18,7 @@ import { registerScheduleRoutes } from './schedule-routes.js'
 import { registerTerminalRoutes } from './terminal-routes.js'
 import { features, requestOrigin, serverFacts } from './server-facts.js'
 import { listWorkspaceFiles, listWorkspaceFilesByWorkspace, readWorkspaceFile, readWorkspaceFileByWorkspace, resolveWorkspaceBinary } from './files.js'
-import { HttpError, markStreaming, sendJson, sendNoContent, startSse, writeSse } from './http.js'
+import { HttpError, markStreaming, sendJson, sendNoContent, sendText, startSse, writeSse } from './http.js'
 import type { HttpRouter, RouteContext } from './http.js'
 import { parseReadState, tagReadService } from './read-state.js'
 import type {
@@ -58,6 +58,21 @@ export function registerRoutes(router: HttpRouter, deps: RouteDependencies): voi
         time: Date.now(),
       }
       sendJson(rc.res, 200, response)
+    },
+  })
+
+  router.add({
+    method: 'GET',
+    pattern: '/connect.md',
+    auth: 'public',
+    handler: async (rc) => {
+      let body: string
+      try {
+        body = await readFile(new URL('../connect.md', import.meta.url), 'utf8')
+      } catch {
+        throw new HttpError(503, 'connect-doc-unavailable', 'this build does not include the connection guide')
+      }
+      sendText(rc.res, 200, body, 'text/markdown; charset=utf-8', 'public, max-age=300')
     },
   })
 

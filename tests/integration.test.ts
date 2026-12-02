@@ -373,6 +373,13 @@ test('health is public and reports the plugin facts', async () => {
   assert.equal(body.deviceCount, 0)
 })
 
+test('the bundled connection guide is served publicly', async () => {
+  const guide = await fetch(`${state.base}/connect.md`)
+  assert.equal(guide.status, 200)
+  assert.match(guide.headers.get('content-type') ?? '', /^text\/markdown/)
+  assert.match(await guide.text(), /DSH Hello connection troubleshooting/)
+})
+
 test('a code pairs once, then the same code is refused', async () => {
   const codeResponse = await fetch(`${state.base}/pair/code`)
   assert.equal(codeResponse.status, 200)

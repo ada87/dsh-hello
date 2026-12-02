@@ -46,6 +46,18 @@ window.__ModuleLoader__.load({
 .dd-page{display:flex;flex-direction:column;width:100%;gap:0}
 .dd-head{padding:0 0 18px}
 .dd-title{font-size:18px;font-weight:600;margin:0 0 4px;color:var(--dsw-alias-label-primary)}
+.dd-titleRow{position:relative;display:flex;align-items:center;gap:6px}
+.dd-help{display:inline-flex}
+.dd-helpButton{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--dsw-alias-label-tertiary,#888);cursor:help}
+.dd-helpButton:hover,.dd-helpButton:focus-visible{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.14));color:var(--dsw-alias-label-primary,#111);outline:none}
+.dd-helpPop{position:absolute;top:100%;left:0;z-index:30;width:min(400px,calc(100vw - 48px));padding-top:8px;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-4px);transition:opacity .12s ease,transform .12s ease,visibility .12s}
+.dd-help:hover .dd-helpPop,.dd-help:focus-within .dd-helpPop{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.dd-helpCard{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:var(--dsw-alias-surface-primary,#fff);border:0.5px solid var(--dsw-alias-border-l3,rgba(127,127,127,.22));box-shadow:0 12px 40px rgba(0,0,0,.22);text-align:left}
+.dd-helpTitle{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary,#111)}
+.dd-helpText{margin:0;font-size:12px;line-height:1.55;color:var(--dsw-alias-label-tertiary,#888)}
+.dd-helpPrompt{margin:0;padding:8px 10px;border-radius:8px;background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.1));font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--dsw-alias-label-secondary,#555);white-space:pre-wrap;word-break:break-word;max-height:132px;overflow:auto;user-select:text}
+.dd-helpActions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.dd-helpNote{margin:0;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-tertiary,#888)}
 .dd-desc{margin:0;font-size:13px;line-height:1.5;color:var(--dsw-alias-label-tertiary)}
 .dd-oneLine{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dd-row{display:flex;gap:24px;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:0.5px solid var(--dsw-alias-border-l3,rgba(127,127,127,.22))}
@@ -146,6 +158,15 @@ window.__ModuleLoader__.load({
       noDevices: '还没有设备',
       codeLost: '登录已失效，请刷新 dsh Web UI',
       operationFailed: '操作失败',
+      helpLabel: '连接帮助',
+      helpTitle: '连接遇到了问题？',
+      helpDesc: '把下面这句话发给你电脑上的 dsh，它会按文档检查并修复连接。',
+      helpPrompt: '我的手机连不上 DSH Hello，请参考 {url} 解决当前的连接问题。',
+      helpCopy: '复制 Prompt',
+      helpCopied: '已复制',
+      helpOpen: '打开会话并填入',
+      helpNoteUnavailable: '当前界面无法自动打开会话，请手动复制上面的 Prompt。',
+      helpCopyFailed: '复制失败，请手动选中文字复制。',
     }
 
     const en = {
@@ -193,6 +214,14 @@ window.__ModuleLoader__.load({
       noDevices: 'No devices yet',
       codeLost: 'Session expired. Reload the dsh Web UI.',
       operationFailed: 'Operation failed',
+      helpLabel: 'Connection help',
+      helpTitle: 'Cannot connect?',
+      helpDesc: 'Send the sentence below to dsh on this computer; it will follow the guide and fix the connection.',
+      helpPrompt: 'My phone cannot connect to DSH Hello. Please use {url} to resolve the connection problem.',
+      helpCopy: 'Copy prompt',
+      helpCopied: 'Copied',
+      helpOpen: 'Open session with prompt',
+      helpNoteUnavailable: 'This view cannot open a session automatically. Copy the prompt above instead.',      helpCopyFailed: 'Copy failed. Select the text and copy it manually.',
     }
 
     const ja = {
@@ -240,6 +269,14 @@ window.__ModuleLoader__.load({
       noDevices: 'デバイスはまだありません',
       codeLost: '認証が切れました。dsh Web UI を再読み込みしてください。',
       operationFailed: '操作に失敗しました',
+      helpLabel: '接続ヘルプ',
+      helpTitle: '接続できませんか？',
+      helpDesc: '以下の文をこのパソコンの dsh に送ると、ドキュメントに沿って接続を確認・修正します。',
+      helpPrompt: 'スマートフォンから DSH Hello に接続できません。{url} を参照して、現在の接続問題を解決してください。',
+      helpCopy: 'プロンプトをコピー',
+      helpCopied: 'コピーしました',
+      helpOpen: 'セッションを開いて入力',
+      helpNoteUnavailable: 'この画面ではセッションを自動で開けません。上のプロンプトをコピーしてください。',      helpCopyFailed: 'コピーできませんでした。テキストを選択して手動でコピーしてください。',
     }
 
     const es = {
@@ -287,6 +324,14 @@ window.__ModuleLoader__.load({
       noDevices: 'Aún no hay dispositivos',
       codeLost: 'La sesión ha caducado. Recarga la dsh Web UI.',
       operationFailed: 'La operación falló',
+      helpLabel: 'Ayuda de conexión',
+      helpTitle: '¿No puedes conectar?',
+      helpDesc: 'Envía la frase de abajo al dsh de este equipo; seguirá la guía y corregirá la conexión.',
+      helpPrompt: 'Mi teléfono no puede conectarse a DSH Hello. Consulta {url} para resolver el problema de conexión.',
+      helpCopy: 'Copiar prompt',
+      helpCopied: 'Copiado',
+      helpOpen: 'Abrir sesión con el texto',
+      helpNoteUnavailable: 'Esta vista no puede abrir una sesión automáticamente. Copia el prompt de arriba.',      helpCopyFailed: 'No se pudo copiar. Selecciona el texto y cópialo manualmente.',
     }
 
     const fr = {
@@ -334,6 +379,14 @@ window.__ModuleLoader__.load({
       noDevices: 'Aucun appareil pour l’instant',
       codeLost: 'Session expirée. Rechargez l’interface Web dsh.',
       operationFailed: 'Échec de l’opération',
+      helpLabel: 'Aide à la connexion',
+      helpTitle: 'Connexion impossible ?',
+      helpDesc: 'Envoyez la phrase ci-dessous au dsh de cet ordinateur ; il suivra le guide et corrigera la connexion.',
+      helpPrompt: 'Mon téléphone n’arrive pas à se connecter à DSH Hello. Consultez {url} pour résoudre le problème de connexion.',
+      helpCopy: 'Copier le prompt',
+      helpCopied: 'Copié',
+      helpOpen: 'Ouvrir une session avec le texte',
+      helpNoteUnavailable: 'Cette vue ne peut pas ouvrir de session automatiquement. Copiez le prompt ci-dessus.',      helpCopyFailed: 'Copie impossible. Sélectionnez le texte et copiez-le manuellement.',
     }
 
     const de = {
@@ -381,6 +434,14 @@ window.__ModuleLoader__.load({
       noDevices: 'Noch keine Geräte',
       codeLost: 'Sitzung abgelaufen. dsh Web-Oberfläche neu laden.',
       operationFailed: 'Vorgang fehlgeschlagen',
+      helpLabel: 'Verbindungshilfe',
+      helpTitle: 'Keine Verbindung?',
+      helpDesc: 'Sende den Satz unten an dsh auf diesem Computer; es folgt der Anleitung und behebt die Verbindung.',
+      helpPrompt: 'Mein Telefon kann keine Verbindung zu DSH Hello herstellen. Bitte behebe das Verbindungsproblem anhand von {url}.',
+      helpCopy: 'Prompt kopieren',
+      helpCopied: 'Kopiert',
+      helpOpen: 'Sitzung öffnen und einfügen',
+      helpNoteUnavailable: 'Diese Ansicht kann keine Sitzung automatisch öffnen. Kopiere den Prompt oben.',      helpCopyFailed: 'Kopieren fehlgeschlagen. Text markieren und manuell kopieren.',
     }
 
     const ru = {
@@ -428,6 +489,14 @@ window.__ModuleLoader__.load({
       noDevices: 'Устройств пока нет',
       codeLost: 'Сессия истекла. Перезагрузите веб-интерфейс dsh.',
       operationFailed: 'Не удалось выполнить операцию',
+      helpLabel: 'Помощь с подключением',
+      helpTitle: 'Не удаётся подключиться?',
+      helpDesc: 'Отправьте фразу ниже dsh на этом компьютере: он изучит инструкцию и исправит подключение.',
+      helpPrompt: 'Телефон не подключается к DSH Hello. Реши текущую проблему подключения по инструкции: {url}.',
+      helpCopy: 'Копировать промпт',
+      helpCopied: 'Скопировано',
+      helpOpen: 'Открыть сеанс с текстом',
+      helpNoteUnavailable: 'В этом окне нельзя автоматически открыть сеанс. Скопируйте промпт выше.',      helpCopyFailed: 'Не удалось скопировать. Выделите текст и скопируйте вручную.',
     }
 
     const pt = {
@@ -475,6 +544,14 @@ window.__ModuleLoader__.load({
       noDevices: 'Ainda não há dispositivos',
       codeLost: 'Sessão expirada. Recarregue a interface web do dsh.',
       operationFailed: 'Falha na operação',
+      helpLabel: 'Ajuda de conexão',
+      helpTitle: 'Não consegue conectar?',
+      helpDesc: 'Envie a frase abaixo ao dsh deste computador; ele seguirá o guia e corrigirá a conexão.',
+      helpPrompt: 'Meu celular não consegue conectar ao DSH Hello. Consulte {url} para resolver o problema de conexão.',
+      helpCopy: 'Copiar prompt',
+      helpCopied: 'Copiado',
+      helpOpen: 'Abrir sessão com o texto',
+      helpNoteUnavailable: 'Esta tela não pode abrir uma sessão automaticamente. Copie o prompt acima.',      helpCopyFailed: 'Falha ao copiar. Selecione o texto e copie manualmente.',
     }
 
 
@@ -510,7 +587,7 @@ window.__ModuleLoader__.load({
           }
         }
 
-        function AdminSection() {
+        function AdminSection({ close }) {
           const [data, setData] = React.useState(null)
           const [error, setError] = React.useState(null)
           const [busy, setBusy] = React.useState(false)
@@ -522,6 +599,13 @@ window.__ModuleLoader__.load({
           const [renameTarget, setRenameTarget] = React.useState(null)
           const [renameValue, setRenameValue] = React.useState('')
           const [renameError, setRenameError] = React.useState(null)
+          const [helpCopied, setHelpCopied] = React.useState(false)
+          const [helpNote, setHelpNote] = React.useState(null)
+          const helpTimer = React.useRef(null)
+
+          React.useEffect(() => () => {
+            if (helpTimer.current !== null) clearTimeout(helpTimer.current)
+          }, [])
 
           React.useEffect(() => {
             let alive = true
@@ -727,9 +811,149 @@ window.__ModuleLoader__.load({
 
           const devices = Array.isArray(data?.devices) ? data.devices : []
 
+          const helpDocUrl = (() => {
+            // The desktop app renders from dsh-app://app, which dsh cannot
+            // fetch. Its transport injects the Host's real HTTP origin; the
+            // admin payload carries the same origin for the web UI.
+            let origin = null
+            try {
+              const transport = globalThis.__DSH_TRANSPORT__?.streamBaseUrl
+              if (typeof transport === 'string' && transport.length > 0) origin = new URL(transport).origin
+            } catch {
+              origin = null
+            }
+            if (origin === null && typeof data?.origin === 'string') {
+              try {
+                origin = new URL(data.origin).origin
+              } catch {
+                origin = null
+              }
+            }
+            try {
+              return new URL(BASE + '/connect.md', origin ?? window.location.href).href
+            } catch {
+              return BASE + '/connect.md'
+            }
+          })()
+          const helpPrompt = t('helpPrompt', { url: helpDocUrl })
+
+          const copyText = async (text) => {
+            if (navigator.clipboard?.writeText !== undefined) {
+              try {
+                await navigator.clipboard.writeText(text)
+                return
+              } catch {
+                // An insecure origin exposes the API but refuses the write.
+              }
+            }
+            // Plain-HTTP LAN pages have no usable Clipboard API; a selected
+            // textarea keeps the copy button working there.
+            const area = document.createElement('textarea')
+            area.value = text
+            area.setAttribute('readonly', '')
+            area.style.position = 'fixed'
+            area.style.opacity = '0'
+            document.body.append(area)
+            area.select()
+            const copied = document.execCommand('copy')
+            area.remove()
+            if (!copied) throw new Error('copy failed')
+          }
+
+          const copyHelpPrompt = async () => {
+            setHelpNote(null)
+            try {
+              await copyText(helpPrompt)
+              setHelpCopied(true)
+              if (helpTimer.current !== null) clearTimeout(helpTimer.current)
+              helpTimer.current = setTimeout(() => setHelpCopied(false), 1600)
+            } catch {
+              setHelpCopied(false)
+              setHelpNote(t('helpCopyFailed'))
+            }
+          }
+
+          const openHelpSession = () => {
+            setHelpNote(null)
+            let workspace
+            try {
+              workspace = ctx.get('uiWorkspace')
+            } catch {
+              workspace = undefined
+            }
+            if (workspace === undefined || typeof workspace.startSession !== 'function') {
+              setHelpNote(t('helpNoteUnavailable'))
+              return
+            }
+            try {
+              // `append` keeps a draft the blank Session may already hold; a
+              // repeat click keeps the copy already sitting in the composer
+              // instead of appending a duplicate.
+              const visibleDraft = document.querySelector('[contenteditable="true"]')?.innerText ?? ''
+              const filled = visibleDraft.includes(helpPrompt)
+              workspace.startSession(undefined, {
+                prompt: helpPrompt,
+                whenDraftExists: filled ? 'keep' : 'append',
+              })
+              // Navigation leaves Settings; the section owner owns that panel's
+              // visibility, so close it explicitly.
+              if (typeof close === 'function') close()
+            } catch {
+              setHelpNote(t('helpNoteUnavailable'))
+            }
+          }
+
+          const closeHelpOnEscape = (event) => {
+            if (event.key !== 'Escape') return
+            event.stopPropagation()
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+          }
+
           return h('section', { className: 'dd-page' },
             h('header', { className: 'dd-head' },
-              h('h2', { className: 'dd-title' }, t('title'))),
+              h('div', { className: 'dd-titleRow' },
+                h('h2', { className: 'dd-title' }, t('title')),
+                h('span', { className: 'dd-help', onKeyDown: closeHelpOnEscape },
+                  h('button', {
+                    type: 'button',
+                    className: 'dd-helpButton',
+                    'aria-label': t('helpLabel'),
+                    'aria-haspopup': 'dialog',
+                  },
+                  h('svg', {
+                    width: 14,
+                    height: 14,
+                    viewBox: '0 0 16 16',
+                    fill: 'none',
+                    'aria-hidden': true,
+                  },
+                  h('circle', { cx: 8, cy: 8, r: 6.5, stroke: 'currentColor', strokeWidth: 1.2 }),
+                  h('path', {
+                    d: 'M6.1 6.2a2 2 0 1 1 2.6 1.9c-.6.2-.9.7-.9 1.3v.3',
+                    stroke: 'currentColor',
+                    strokeWidth: 1.2,
+                    strokeLinecap: 'round',
+                  }),
+                  h('circle', { cx: 7.8, cy: 11.3, r: 0.75, fill: 'currentColor' }))),
+                  h('div', { className: 'dd-helpPop' },
+                    h('div', { className: 'dd-helpCard', role: 'dialog', 'aria-label': t('helpTitle') },
+                      h('span', { className: 'dd-helpTitle' }, t('helpTitle')),
+                      h('p', { className: 'dd-helpText' }, t('helpDesc')),
+                      h('p', { className: 'dd-helpPrompt' }, helpPrompt),
+                      h('div', { className: 'dd-helpActions' },
+                        h(Button, {
+                          variant: 'ghost',
+                          size: 'sm',
+                          onClick: () => { void copyHelpPrompt() },
+                        }, helpCopied ? t('helpCopied') : t('helpCopy')),
+                        h(Button, {
+                          variant: 'primary',
+                          size: 'sm',
+                          onClick: openHelpSession,
+                        }, t('helpOpen')),
+                      ),
+                      helpNote === null ? null : h('p', { className: 'dd-helpNote' }, helpNote),
+                    ))))),
             error === null ? null : h('p', { className: 'dd-error' }, error),
 
             h('div', { className: 'dd-row dd-rowTop dd-rowHead' },

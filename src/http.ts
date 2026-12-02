@@ -281,6 +281,22 @@ export function sendJson(res: HostResponse, status: number, value: unknown): voi
   res.end(body)
 }
 
+export function sendText(
+  res: HostResponse,
+  status: number,
+  body: string,
+  contentType: string,
+  cacheControl = 'no-store',
+): void {
+  if (res.writableEnded) return
+  res.statusCode = status
+  res.setHeader('Content-Type', contentType)
+  res.setHeader('Cache-Control', cacheControl)
+  res.setHeader('X-Content-Type-Options', 'nosniff')
+  res.writeHead(status, { 'Content-Length': String(Buffer.byteLength(body)) })
+  res.end(body)
+}
+
 export function sendNoContent(res: HostResponse, status = 204): void {
   if (res.writableEnded) return
   res.writeHead(status)
