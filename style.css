@@ -109,6 +109,8 @@ nav.main a:hover { color: var(--ink); }
 }
 .btn.isSoon:hover { transform: none; opacity: 1; }
 .btn svg { width: 15px; height: 15px; }
+.btn .storeIcon { width: 17px; height: 17px; flex: none; }
+.btn.ghost .storeIcon { color: var(--ink); }
 
 /* ---------- hero ---------- */
 
