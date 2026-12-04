@@ -13,7 +13,7 @@
 5. **Avisos cuando te vas.** FCM/APNs opcional, o webhooks a WeCom, ntfy, Bark y ServerChan sin servicios de Google.
 6. **Conexión directa.** La app habla con tu propio Host a través de este plugin: sin cuenta, sin intermediario, un token por dispositivo.
 
-![DSH Hello en una tableta](https://raw.githubusercontent.com/ada87/dsh-hello/main/docs/images/tablet.png)
+![DSH Hello en tableta y móvil](https://raw.githubusercontent.com/ada87/dsh-hello/main/docs/images/tablet-phone.png)
 
 ## Instalación
 

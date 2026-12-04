@@ -13,7 +13,7 @@
 5. **離れても通知。** FCM/APNs は任意。Google サービスなしで WeCom、ntfy、Bark、ServerChan の Webhook も使えます。
 6. **直接接続。** アプリはこのプラグイン経由で自分の Host に接続します。アカウントも中継も不要で、デバイスごとに 1 トークンです。
 
-![タブレット上の DSH Hello](https://raw.githubusercontent.com/ada87/dsh-hello/main/docs/images/tablet.png)
+![タブレットとスマートフォンの DSH Hello](https://raw.githubusercontent.com/ada87/dsh-hello/main/docs/images/tablet-phone.png)
 
 ## インストール
 

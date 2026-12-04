@@ -13,7 +13,7 @@
 5. **Уведомления, когда вы уходите.** Опционально FCM/APNs или вебхуки в WeCom, ntfy, Bark и ServerChan без сервисов Google.
 6. **Прямое подключение.** Приложение общается с вашим Host через этот плагин: без аккаунта, без посредника, один токен на устройство.
 
-![DSH Hello на планшете](https://raw.githubusercontent.com/ada87/dsh-hello/main/docs/images/tablet.png)
+![DSH Hello на планшете и телефоне](https://raw.githubusercontent.com/ada87/dsh-hello/main/docs/images/tablet-phone.png)
 
 ## Установка
 

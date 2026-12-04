@@ -13,7 +13,7 @@ English | [中文](https://github.com/ada87/dsh-hello/blob/main/README.zh.md) | 
 5. **Push when you leave.** Optional FCM/APNs, or webhooks to WeCom, ntfy, Bark and ServerChan without Google services.
 6. **Direct connection.** The app talks to your own Host through this plugin: no account, no relay, one token per device.
 
-![DSH Hello on a tablet](https://raw.githubusercontent.com/ada87/dsh-hello/main/docs/images/tablet.png)
+![DSH Hello on a tablet and a phone](https://raw.githubusercontent.com/ada87/dsh-hello/main/docs/images/tablet-phone.png)
 
 ## Install
 

@@ -13,7 +13,7 @@
 5. **离开后也能收到通知。** 可选 FCM/APNs；也可以用企业微信、ntfy、Bark、Server酱 Webhook，无需 Google 服务。
 6. **直连。** App 通过插件连接你自己的 Host：无账号、无中转，每台设备一个令牌。
 
-![平板上的 DSH Hello](https://raw.githubusercontent.com/ada87/dsh-hello/main/docs/images/tablet.png)
+![平板与手机上的 DSH Hello](https://raw.githubusercontent.com/ada87/dsh-hello/main/docs/images/tablet-phone.png)
 
 ## 安装
 
