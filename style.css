@@ -189,8 +189,16 @@ h1 {
   text-wrap: balance;
 }
 .hero .actions { margin-top: 28px; }
+.storeNote {
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
 .heroReq {
-  margin-top: 14px;
+  margin-top: 10px;
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: .04em;
@@ -309,7 +317,6 @@ h2 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.04; letter-spacing: -.0
 .cta .label { display: block; }
 .cta h2 { margin-top: 16px; font-size: clamp(44px, 6.6vw, 82px); line-height: .96; letter-spacing: -.055em; }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: 30px; }
-.tiny { margin-top: 16px; color: var(--ink-3); font-size: 12.5px; }
 
 /* footer */
 
