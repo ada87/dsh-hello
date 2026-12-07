@@ -12,7 +12,7 @@ import {
   uploadAttachment,
   type ModelSelection,
 } from './catalogs.js'
-import { registerAdminRoutes } from './admin.js'
+import { adminAuthorized, adminUnauthorized, registerAdminRoutes } from './admin.js'
 import { registerInteractionRoutes } from './interaction-routes.js'
 import { registerScheduleRoutes } from './schedule-routes.js'
 import { registerTerminalRoutes } from './terminal-routes.js'
@@ -48,11 +48,12 @@ export function registerRoutes(router: HttpRouter, deps: RouteDependencies): voi
     auth: 'public',
     handler: (rc) => {
       const facts = serverFacts(deps, requestOrigin(deps, rc))
+      const pairing = deps.pairing.peek()
       const response: HealthResponse = {
         ok: true,
         ...facts,
-        pairingOpen: deps.pairing.status().pairingOpen,
-        pairingFixed: deps.pairing.status().fixed,
+        pairingOpen: pairing.pairingOpen,
+        pairingFixed: pairing.fixed,
         deviceCount: deps.devices.count(),
         features: features(deps),
         time: Date.now(),
@@ -92,7 +93,7 @@ export function registerRoutes(router: HttpRouter, deps: RouteDependencies): voi
     pattern: '/pair/code',
     auth: 'public',
     handler: async (rc) => {
-      assertLoopback(rc)
+      if (!adminAuthorized(deps, rc)) throw adminUnauthorized()
       const current = deps.pairing.current()
       const origin = serverFacts(deps, requestOrigin(deps, rc)).origin ?? ''
       const payload = JSON.stringify({
@@ -114,7 +115,7 @@ export function registerRoutes(router: HttpRouter, deps: RouteDependencies): voi
     pattern: '/pair/code',
     auth: 'public',
     handler: (rc) => {
-      assertLoopback(rc)
+      if (!adminAuthorized(deps, rc)) throw adminUnauthorized()
       const rotated = deps.pairing.rotate()
       sendJson(rc.res, 200, rotated)
     },
@@ -795,13 +796,6 @@ export function registerRoutes(router: HttpRouter, deps: RouteDependencies): voi
   deps.logger.info(
     `[dsh-hello] routes mounted at ${config.basePath} (protocol ${PROTOCOL_VERSION}, push ${config.push.provider})`,
   )
-}
-
-function assertLoopback(rc: RouteContext): void {
-  const address = rc.clientAddress.replace(/^::ffff:/, '')
-  if (address !== '127.0.0.1' && address !== '::1' && !address.startsWith('127.')) {
-    throw new HttpError(403, 'loopback-only', 'this route is available only from the Host itself')
-  }
 }
 
 function numberParam(value: string | null): number | undefined {

@@ -3,6 +3,7 @@
  * deployment can change it from `cordis.yml` without editing code.
  */
 import Schema from '@deepseek-ai/schemastery'
+import { normalizePairingCode } from './util.js'
 
 export type WebhookFormat = 'wecom' | 'serverchan' | 'ntfy' | 'bark' | 'generic'
 
@@ -81,6 +82,12 @@ export interface Config {
   pairingMaxAttempts: number
   /** Fixed pairing code for local testing. Omit in normal deployments. */
   pairingCode?: string
+  /**
+   * Allow loopback callers to use `/admin/*` and `/pair/code` without a dsh
+   * browser session. Only for local scripts or a headless Host without the
+   * `connection` service; leave false in normal deployments.
+   */
+  adminAllowLoopback: boolean
   /** Print the current pairing code and QR at activation. */
   logPairingCode: boolean
   /**
@@ -136,6 +143,7 @@ export const Config: Schema<Config> = Schema.object({
   pairingCodeLength: Schema.number().default(4),
   pairingMaxAttempts: Schema.number().default(8),
   pairingCode: Schema.string(),
+  adminAllowLoopback: Schema.boolean().default(false),
   logPairingCode: Schema.boolean().default(true),
   interactionTarget: Schema.union(['phone-first', 'browser-first', 'browser-only'] as const).default('browser-only'),
   approvalWaitTimeoutMs: Schema.number().default(2 * 60 * 1000),
@@ -183,6 +191,7 @@ export function normalizeConfig(input: Partial<Config> | undefined): Config {
     pairingTtlMs: raw.pairingTtlMs ?? 5 * 60 * 1000,
     pairingCodeLength: raw.pairingCodeLength ?? 4,
     pairingMaxAttempts: raw.pairingMaxAttempts ?? 8,
+    adminAllowLoopback: raw.adminAllowLoopback ?? false,
     logPairingCode: raw.logPairingCode ?? true,
     interactionTarget: raw.interactionTarget ?? 'browser-only',
     approvalWaitTimeoutMs: raw.approvalWaitTimeoutMs ?? 2 * 60 * 1000,
@@ -216,12 +225,18 @@ export function normalizeConfig(input: Partial<Config> | undefined): Config {
       webhookContent: push.webhookContent ?? 'minimal',
     },
   }
-  if (raw.pairingCode !== undefined) config.pairingCode = raw.pairingCode
+  if (raw.pairingCode !== undefined) {
+    const code = normalizePairingCode(raw.pairingCode)
+    if (!/^[A-Z0-9]{4,32}$/.test(code)) {
+      throw new Error('dsh-hello: pairingCode must be 4-32 letters/digits (dashes and spaces are ignored)')
+    }
+    config.pairingCode = code
+  }
   if (!Number.isFinite(config.pairingTtlMs) || config.pairingTtlMs < 1000) {
-    throw new Error('dsh-hello: pairing.ttlMs must be at least 1000 ms')
+    throw new Error('dsh-hello: pairingTtlMs must be at least 1000 ms')
   }
   if (!Number.isInteger(config.pairingCodeLength) || config.pairingCodeLength < 4 || config.pairingCodeLength > 32) {
-    throw new Error('dsh-hello: pairing.codeLength must be an integer from 4 to 32')
+    throw new Error('dsh-hello: pairingCodeLength must be an integer from 4 to 32')
   }
   if (!Number.isFinite(config.maxBodyBytes) || config.maxBodyBytes < 1024) {
     throw new Error('dsh-hello: maxBodyBytes must be at least 1024')

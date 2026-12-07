@@ -164,16 +164,18 @@ export async function apply(ctx: HostContext, rawConfig?: Partial<PluginConfig>)
     terminals.dispose()
   }, 'dsh-hello: streams and interactions')
 
-  const current = pairing.current()
-  const expiryText = current.fixed || current.expiresAt === Number.MAX_SAFE_INTEGER
-    ? 'never (fixed code)'
-    : new Date(current.expiresAt).toISOString()
-  logger.info(
-    `[dsh-hello] pairing code ${formatPairingCode(current.code)} — open the app, enter the server URL, then this code. ` +
-    `Code expires ${expiryText}.`,
-  )
-  if (config.logPairingCode && config.pairingCode === undefined) {
-    void printPairingQr(current.code, host, config).catch(() => undefined)
+  if (config.logPairingCode) {
+    const current = pairing.current()
+    const expiryText = current.fixed || current.expiresAt === Number.MAX_SAFE_INTEGER
+      ? 'never (fixed code)'
+      : new Date(current.expiresAt).toISOString()
+    logger.info(
+      `[dsh-hello] pairing code ${formatPairingCode(current.code)} — open the app, enter the server URL, then this code. ` +
+      `Code expires ${expiryText}.`,
+    )
+    if (config.pairingCode === undefined) {
+      void printPairingQr(current.code, host, config).catch(() => undefined)
+    }
   }
   logger.info(
     `[dsh-hello] ${devices.count()} paired device(s); push provider "${config.push.provider}". ` +
@@ -199,6 +201,7 @@ function registerSessionNotifications(
 
   ctx.on('api-session/removed', (sessionId) => {
     if (typeof sessionId !== 'string') return
+    running.delete(sessionId)
     hub.broadcast('session', { action: 'removed', sessionId })
     void terminals.closeSession(sessionId)
   }, { global: true })

@@ -1,6 +1,7 @@
 import type { Config } from './config.js'
 import type { AgentLike, HostContext } from './host.js'
 import type { ApprovalItem, ApprovalDecision, ApprovalPreview, QuestionItem, QuestionItemEnvelope } from './protocol.js'
+import { readSessionPage } from './sessions.js'
 import type { SseHub } from './streams.js'
 import { newId, shortError } from './util.js'
 
@@ -442,7 +443,7 @@ export class InteractionBroker {
     const timer = setTimeout(() => abort.abort(), 700)
     timer.unref?.()
     try {
-      const page = await controller.page({
+      const page = await readSessionPage(controller, {
         address: { kind: 'session', sessionId: sessionId as never },
         maxMessages: 120,
         turnWindow: { minMessages: 20, minTurns: 1 },

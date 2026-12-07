@@ -1,7 +1,7 @@
 import type { Config } from './config.js'
 import type { DeviceStore } from './devices.js'
 import type { HostContext } from './host.js'
-import { HttpError, sendJson } from './http.js'
+import { HttpError, isLoopbackAddress, sendJson } from './http.js'
 import type { HttpRouter, RouteContext } from './http.js'
 import type { PairingManager } from './pairing.js'
 import { renderQrSvg } from './qr.js'
@@ -10,8 +10,10 @@ import type { SseHub } from './streams.js'
 /**
  * The admin page's BFF: pairing code, lock, interaction policy and the paired
  * device list. Every route is `public` because the page authenticates with the
- * Host's own browser session; `adminAuthorized` accepts that session (via
- * `connection.admit`) or a loopback caller.
+ * Host's own browser session. When a `connection` service exists,
+ * `adminAuthorized` requires it to admit the request; loopback is only a
+ * fallback for a headless Host without that service, or when
+ * `adminAllowLoopback` is explicitly enabled for local scripts.
  */
 export interface AdminDependencies {
   config: Config
@@ -33,7 +35,7 @@ export function registerAdminRoutes(router: HttpRouter, deps: AdminDependencies)
     pattern: '/admin/data',
     auth: 'public',
     handler: async (rc) => {
-      if (!adminAuthorized(deps, rc)) throw unauthorized()
+      if (!adminAuthorized(deps, rc)) throw adminUnauthorized()
       sendJson(rc.res, 200, await adminData(deps, originOf(rc)))
     },
   })
@@ -43,7 +45,7 @@ export function registerAdminRoutes(router: HttpRouter, deps: AdminDependencies)
     pattern: '/admin/pair-code',
     auth: 'public',
     handler: async (rc) => {
-      if (!adminAuthorized(deps, rc)) throw unauthorized()
+      if (!adminAuthorized(deps, rc)) throw adminUnauthorized()
       const body = (rc.body ?? {}) as { action?: unknown; code?: unknown }
       try {
         if (body.action === 'fixed') {
@@ -68,7 +70,7 @@ export function registerAdminRoutes(router: HttpRouter, deps: AdminDependencies)
     pattern: '/admin/interaction',
     auth: 'public',
     handler: async (rc) => {
-      if (!adminAuthorized(deps, rc)) throw unauthorized()
+      if (!adminAuthorized(deps, rc)) throw adminUnauthorized()
       const body = (rc.body ?? {}) as { target?: unknown }
       const target = body.target
       if (target !== 'phone-first' && target !== 'browser-first' && target !== 'browser-only') {
@@ -87,7 +89,7 @@ export function registerAdminRoutes(router: HttpRouter, deps: AdminDependencies)
     pattern: '/admin/lock',
     auth: 'public',
     handler: async (rc) => {
-      if (!adminAuthorized(deps, rc)) throw unauthorized()
+      if (!adminAuthorized(deps, rc)) throw adminUnauthorized()
       const body = (rc.body ?? {}) as { locked?: unknown }
       if (typeof body.locked !== 'boolean') throw new HttpError(400, 'bad-lock', 'locked must be true or false')
       await deps.pairing.setLocked(body.locked)
@@ -100,7 +102,7 @@ export function registerAdminRoutes(router: HttpRouter, deps: AdminDependencies)
     pattern: '/admin/devices/:id',
     auth: 'public',
     handler: async (rc) => {
-      if (!adminAuthorized(deps, rc)) throw unauthorized()
+      if (!adminAuthorized(deps, rc)) throw adminUnauthorized()
       const removed = await deps.devices.revoke(rc.params.id!)
       if (!removed) throw new HttpError(404, 'device-not-found', 'no such device')
       deps.hub.closeDevice(rc.params.id!)
@@ -113,7 +115,7 @@ export function registerAdminRoutes(router: HttpRouter, deps: AdminDependencies)
     pattern: '/admin/devices/:id',
     auth: 'public',
     handler: async (rc) => {
-      if (!adminAuthorized(deps, rc)) throw unauthorized()
+      if (!adminAuthorized(deps, rc)) throw adminUnauthorized()
       const body = (rc.body ?? {}) as { name?: unknown }
       const name = typeof body.name === 'string' ? body.name.trim().slice(0, 120) : ''
       if (name.length === 0) throw new HttpError(400, 'bad-device-name', 'a non-empty device name is required')
@@ -124,7 +126,7 @@ export function registerAdminRoutes(router: HttpRouter, deps: AdminDependencies)
   })
 }
 
-function unauthorized(): HttpError {
+export function adminUnauthorized(): HttpError {
   return new HttpError(401, 'admin-unauthorized', 'open this page from an authenticated dsh browser')
 }
 
@@ -157,19 +159,36 @@ async function adminData(deps: AdminDependencies, origin: string): Promise<Recor
   }
 }
 
-function adminAuthorized(deps: AdminDependencies, rc: RouteContext): boolean {
+export interface AdminAuthDependencies {
+  config: Pick<Config, 'adminAllowLoopback'>
+  ctx: HostContext
+}
+
+/**
+ * The admin surface is browser-only. A real Host always mounts `connection`;
+ * accept its admitted browser session and reject everything else. Loopback is
+ * not an authentication boundary when a tunnel or reverse proxy can reach the
+ * Host from 127.0.0.1, so it is only used when `connection` is absent or the
+ * operator explicitly enabled `adminAllowLoopback`.
+ */
+export function adminAuthorized(
+  deps: AdminAuthDependencies,
+  rc: Pick<RouteContext, 'req' | 'clientAddress'>,
+): boolean {
   const connection = deps.ctx.get('connection') as
     | { admit(request: { headers: Record<string, string | string[] | undefined> }): { peer?: unknown; rejection?: number } }
     | undefined
-  if (connection !== undefined && typeof connection.admit === 'function') {
-    try {
-      const admission = connection.admit({ headers: rc.req.headers })
-      if (admission.peer !== undefined) return true
-    } catch {
-      // Fall through to the loopback check.
+  if (connection !== undefined) {
+    if (typeof connection.admit === 'function') {
+      try {
+        if (connection.admit({ headers: rc.req.headers }).peer !== undefined) return true
+      } catch {
+        // The connection service rejected the request.
+      }
     }
+    return deps.config.adminAllowLoopback === true && isLoopbackAddress(rc.clientAddress)
   }
-  return rc.clientAddress === '127.0.0.1' || rc.clientAddress === '::1' || rc.clientAddress.startsWith('127.')
+  return isLoopbackAddress(rc.clientAddress)
 }
 
 /**

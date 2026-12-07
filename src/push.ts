@@ -76,6 +76,7 @@ export class PushManager {
   async registerDevice(deviceId: string, provider: 'fcm' | 'apns', token: string): Promise<void> {
     const push = this.push
     if (push.provider !== 'relay' || push.relayUrl === undefined || push.relayHostToken === undefined) return
+    const appVersion = this.devices.list().find(device => device.deviceId === deviceId)?.appVersion
     try {
       const response = await fetch(`${push.relayUrl.replace(/\/+$/, '')}/v1/devices`, {
         method: 'POST',
@@ -83,7 +84,12 @@ export class PushManager {
           authorization: `Bearer ${push.relayHostToken}`,
           'content-type': 'application/json',
         },
-        body: JSON.stringify({ deviceId, provider, pushToken: token, appVersion: '0.1.2' }),
+        body: JSON.stringify({
+          deviceId,
+          provider,
+          pushToken: token,
+          ...(appVersion === undefined || appVersion.length === 0 ? {} : { appVersion }),
+        }),
       })
       if (!response.ok) {
         const text = await response.text()

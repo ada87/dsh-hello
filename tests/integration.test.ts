@@ -629,6 +629,25 @@ test('the admin QR follows the browser base', async () => {
   assert.equal(adminBody.qrError, null)
 })
 
+test('admin routes require an admitted dsh browser when connection exists', async () => {
+  state.ctx.connection = { admit: () => ({ rejection: 401 }) }
+  try {
+    assert.equal((await fetch(`${state.base}/admin/data`)).status, 401)
+    assert.equal((await fetch(`${state.base}/pair/code`)).status, 401)
+  } finally {
+    delete state.ctx.connection
+  }
+})
+
+test('admin routes accept an admitted browser peer', async () => {
+  state.ctx.connection = { admit: () => ({ peer: {} }) }
+  try {
+    assert.equal((await fetch(`${state.base}/admin/data`)).status, 200)
+  } finally {
+    delete state.ctx.connection
+  }
+})
+
 test('a live browser wins: the approval listener delegates with next()', async () => {
   state.ctx.browserLive = true
   let nextCalled = false

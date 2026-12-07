@@ -43,6 +43,7 @@ Open the app, then **Connection → Add server → Plugin pairing**, and scan th
 - The code is **one-time** by default and expires after five minutes; Settings offers **Permanent** and **Locked** modes.
 - Each device gets its own token and can be renamed or revoked under **Settings → DSH Hello**.
 - Four digits are convenient but low entropy. Keep dsh on a trusted LAN or Tailscale, or raise the code length before exposing it to the internet.
+- Approvals and questions are off by default. To answer them from the phone, open **Settings → DSH Hello** and switch the interaction policy to **DSH first** or **Device first**.
 
 ## Usage
 

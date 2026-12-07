@@ -1,4 +1,4 @@
-import type { HostContext, SessionSummary, SessionEventsPage, SessionProjectionsValue } from './host.js'
+import type { HostContext, SessionSummary, SessionEventsPage, SessionPageRequest, SessionProjectionsValue } from './host.js'
 import type { ProjectionValues, SessionListItem, SessionStateResponse, SessionTranscriptResponse, SessionVitals } from './protocol.js'
 
 export interface SessionFacade {
@@ -38,6 +38,17 @@ export async function readProjections(
   signal: AbortSignal,
 ): Promise<ProjectionValues> {
   return (await readProjectionSnapshot(ctx, sessionId, signal)).values
+}
+
+/** Read one history page through the current API, falling back on old Hosts. */
+export function readSessionPage(
+  controller: HostContext['sessionController'],
+  request: SessionPageRequest,
+  signal: AbortSignal,
+): Promise<SessionEventsPage> {
+  return typeof controller.events === 'function'
+    ? controller.events(request, signal)
+    : controller.page(request, signal)
 }
 
 export function normalizeProjections(value: SessionProjectionsValue | null | undefined): ProjectionValues {
@@ -112,7 +123,7 @@ export function createSessionFacade(ctx: HostContext): SessionFacade {
       const minMessages = Math.min(20, maxMessages)
       let page: SessionEventsPage | undefined
       try {
-        page = await controller.page({
+        page = await readSessionPage(controller, {
           address: { kind: 'session', sessionId: sessionId as never },
           ...(cut === undefined ? {} : { throughSeq: cut }),
           ...(options.beforeSeq === undefined ? {} : { beforeSeq: options.beforeSeq }),

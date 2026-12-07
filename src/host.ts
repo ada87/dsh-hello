@@ -87,6 +87,14 @@ export interface SessionAddress {
   sessionId: string
 }
 
+export interface SessionPageRequest {
+  address: SessionAddress
+  beforeSeq?: number
+  throughSeq?: number
+  maxMessages?: number
+  turnWindow?: { minMessages: number; minTurns: number }
+}
+
 export interface SessionEventEntry {
   type: 'event'
   event: {
@@ -166,13 +174,12 @@ export interface SessionControllerService {
   rename(request: { sessionId: string; title: string }): Promise<{ title: string; seq: number }>
   /** Present in current dsh; older 0.2.1 profiles may not expose it. */
   fork(request: { sessionId: string; atSeq?: number }): Promise<{ sessionId: string }>
-  page(request: {
-    address: SessionAddress
-    beforeSeq?: number
-    throughSeq?: number
-    maxMessages?: number
-    turnWindow?: { minMessages: number; minTurns: number }
-  }, signal: AbortSignal): Promise<SessionEventsPage>
+  page(request: SessionPageRequest, signal: AbortSignal): Promise<SessionEventsPage>
+  /**
+   * Cold-safe history page introduced after `page`; prefer it and fall back to
+   * `page` only when this Host predates it.
+   */
+  events?(request: SessionPageRequest, signal: AbortSignal): Promise<SessionEventsPage>
   /**
    * @since 0.2.2
    * Native running/queue state endpoint.

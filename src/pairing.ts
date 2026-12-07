@@ -49,14 +49,14 @@ export class PairingManager {
     }
   }
 
-  /** Human-readable status for `/health`. */
-  status(): { pairingOpen: boolean; expiresAt: number; fixed: boolean; locked: boolean } {
-    this.ensureValid()
+  /**
+   * Read-only status for `/health`. It must not rotate an expired code:
+   * health checks are unauthenticated and can be polled by anything.
+   */
+  peek(): { pairingOpen: boolean; fixed: boolean } {
     return {
       pairingOpen: !this.locked,
-      expiresAt: this.expiresAt,
       fixed: this.fixedCode !== null,
-      locked: this.locked,
     }
   }
 

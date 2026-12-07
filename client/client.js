@@ -12,8 +12,26 @@ window.__ModuleLoader__.load({
   id: 'dsh-hello',
   factory(require) {
     const React = require('react')
-    const { Button, Input } = require('@deepseek-ai/dsh-client-ui-primitives')
     const h = React.createElement
+
+    /**
+     * Local controls: Harness Client packages are not a plugin contract, so the
+     * Settings section draws its own buttons and inputs with theme tokens.
+     */
+    const Button = ({ variant = 'ghost', size = 'md', disabled = false, onClick, children, ...rest }) =>
+      h('button', {
+        type: 'button',
+        className: `dd-btn dd-btn-${variant} dd-btn-${size}`,
+        disabled,
+        onClick,
+        ...rest,
+      }, children)
+
+    const Input = ({ className = '', ...rest }) =>
+      h('input', {
+        ...rest,
+        className: className.length === 0 ? 'dd-field' : `dd-field ${className}`,
+      })
 
     /** Wrap one phrase of a sentence in <strong> without adding markup keys. */
     const emphasize = (text, phrase) => {
@@ -111,6 +129,17 @@ window.__ModuleLoader__.load({
 .dd-error{color:var(--dsw-alias-state-error-primary,#f87171);font-size:13px;margin:0}
 .dd-link{color:var(--dsw-alias-link,var(--dsw-alias-brand-primary,#3d7bfd))}
 .dd-input{width:180px}
+.dd-btn{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border:0;border-radius:8px;font:inherit;font-size:13px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer;color:var(--dsw-alias-label-primary,#111);background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.12));transition:background .12s ease,opacity .12s ease}
+.dd-btn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover-solid,rgba(127,127,127,.2))}
+.dd-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3d7bfd);outline-offset:1px}
+.dd-btn:disabled{opacity:.5;cursor:default}
+.dd-btn-primary{background:var(--dsw-alias-button-primary-fill,var(--dsw-alias-brand-primary,#3d7bfd));color:var(--dsw-alias-label-primary-foreground,#fff)}
+.dd-btn-primary:hover:not(:disabled){background:var(--dsw-alias-button-primary-hover,var(--dsw-alias-brand-primary,#3d7bfd));opacity:.9}
+.dd-btn-ghost{background:transparent;color:var(--dsw-alias-label-secondary,#555)}
+.dd-btn-ghost:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.12))}
+.dd-btn-sm{height:28px;padding:0 10px;font-size:12px}
+.dd-field{box-sizing:border-box;width:100%;height:34px;padding:0 10px;border:0.5px solid var(--dsw-alias-border-l3,rgba(127,127,127,.22));border-radius:8px;background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-primary,#111);font:inherit;font-size:13px;outline:none}
+.dd-field:focus{border-color:var(--dsw-alias-brand-primary,#3d7bfd)}
 `
 
     const zh = {

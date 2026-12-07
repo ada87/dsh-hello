@@ -164,8 +164,9 @@ dsh web --port 4001
   require re-pairing.
 - Device records live in the dsh credential store under the owner-scoped key
   `dsh-hello/devices` (grant payload). No token is stored in `cordis.yml`.
-- `GET /dsh-hello/pair/code` is loopback-only and only exists to make local
-  setup/curl tests convenient. Remote users read the code from the terminal.
+- `GET /dsh-hello/pair/code` exists to make local setup/curl tests convenient.
+  It uses the same browser-session check as `/admin/*` when the Host mounts the
+  `connection` service; loops, tunnels, and reverse proxies do not bypass it.
 
 Fixed codes are normalized (letters/digits, 4–32 chars, dashes ignored) and
 persisted in the dsh credential store under `dsh-hello/pairing`. They remain
@@ -197,9 +198,11 @@ contributed by `client/client.js` through the `settings.section` and
 - `POST /admin/pair-code` – rotate, set or clear a fixed code;
 - `POST /admin/lock` – `{ "locked": true | false }`.
 
-Both are protected by the dsh browser session: the plugin calls
-`ctx.connection.admit()` on the request headers, with loopback accepted as a
-local fallback. Without a valid dsh login the endpoints return 401.
+These endpoints are protected by the dsh browser session: the plugin calls
+`ctx.connection.admit()` on the request headers and requires admission whenever
+the `connection` service exists. Loopback is only a fallback on a headless Host
+without that service, or when `adminAllowLoopback: true` is explicitly set.
+Without a valid dsh login the endpoints return 401.
 
 The browser half is part of the page's boot manifest, so after installing or
 updating the plugin, restart `dsh web` and reload the Web UI (a hard refresh,
@@ -225,6 +228,7 @@ the app probes `/dsh-hello/health`, and pairings live under `dsh-hello/*`.
     pairingTtlMs: 300000
     pairingCodeLength: 4
     pairingMaxAttempts: 8
+    adminAllowLoopback: false           # local scripts only; see the security model
     interactionTarget: browser-only      # browser-only | browser-first | phone-first (Default | DSH first | Device first)
     approvalWaitTimeoutMs: 120000
     questionWaitTimeoutMs: 120000
@@ -331,13 +335,14 @@ targets under `push.webhooks`:
 
 All routes are under `basePath` (default `/dsh-hello`). Except for `/health`
 and `/pair`, every route requires `Authorization: Bearer <device token>`.
-`/admin/*` instead accepts the Host's own browser session (or a loopback
-caller), because the settings page talks to it.
+`/admin/*` and `/pair/code` instead accept the Host's own browser session
+(loopback only on a headless Host without `connection`, or with
+`adminAllowLoopback: true`), because the settings page talks to them.
 
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/health` | Public capability and version facts (also reports `pairingOpen`) |
-| GET/POST | `/pair/code` | Loopback-only current/rotated code + QR payload |
+| GET/POST | `/pair/code` | Admin-authenticated current/rotated code + QR payload |
 | POST | `/pair` | One-time code → device token (`201`) |
 | GET | `/devices/me` | This device's record, including push subscriptions |
 | DELETE | `/devices/me` | Unpair this device and close its streams |
@@ -401,7 +406,7 @@ the Host attaches to each row, so a list costs one Host call rather than one per
 Session. The Host's list is not paginated; the phone searches the whole set
 locally, which is why this route deliberately returns every row.
 
-Admin page (browser session or loopback):
+Admin page (dsh browser session; loopback only when `adminAllowLoopback` is on):
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -518,9 +523,14 @@ replacement for the real waterfall; turn them off after testing.
     device token or pairing code remains the authentication boundary. Web pages
     still receive no CORS headers.
   - Native clients do not need CORS; their requests are unchanged.
-- The pairing admin page uses dsh's own browser authentication
-  (`ctx.connection.admit`) and only falls back to loopback; it is not an
-  unauthenticated code-dump route.
+- The pairing admin page and `/pair/code` require dsh's own browser
+  authentication (`ctx.connection.admit`) whenever the `connection` service is
+  mounted. Loopback is only used on a headless Host without that service, or
+  when `adminAllowLoopback: true` is explicitly set for local scripts; a local
+  tunnel or reverse proxy does not turn loopback into authentication.
+- `requireSecure` checks the Host socket's own TLS state. If TLS terminates at
+  a local reverse proxy, the plugin sees plain HTTP from loopback and the switch
+  has no effect; enforce HTTPS at the proxy in that deployment.
 - Bearer tokens are compared in constant time after hashing.
 - The phone terminal runs the Host's default shell through
   `ctx.subprocess.spawnTerminal`, so it runs as the dsh OS user outside the

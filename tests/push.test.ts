@@ -10,6 +10,9 @@ const devices = {
   pushDevices(kind: PushKind) {
     return subscribed ? [{ deviceId: 'device-a', provider: 'fcm' as const, token: 'token', updatedAt: 1 }] : []
   },
+  list() {
+    return [{ deviceId: 'device-a', appVersion: '1.2.3' }]
+  },
 } as unknown as DeviceStore
 
 globalThis.fetch = async (_input, init) => {
@@ -43,6 +46,14 @@ try {
   manager.notify('turn-end', { sessionId: 'session-a', title: 'Muted', eventId: 'turn-3' })
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(calls.length, 2, 'an unsubscribed device produces no relay request')
+
+  calls.length = 0
+  await manager.registerDevice('device-a', 'fcm', 'token')
+  const registration = calls[0]
+  assert.ok(registration, 'device registration reaches the relay')
+  const registrationBody = JSON.parse(String(registration.init?.body)) as { deviceId: string; appVersion?: string }
+  assert.equal(registrationBody.deviceId, 'device-a')
+  assert.equal(registrationBody.appVersion, '1.2.3')
 
   console.log('push subscriptions and per-turn idempotency: ok')
 } finally {
