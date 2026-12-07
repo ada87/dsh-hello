@@ -52,7 +52,7 @@ window.__ModuleLoader__.load({
 .dd-helpButton:hover,.dd-helpButton:focus-visible{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.14));color:var(--dsw-alias-label-primary,#111);outline:none}
 .dd-helpPop{position:absolute;top:100%;left:0;z-index:30;width:min(400px,calc(100vw - 48px));padding-top:8px;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-4px);transition:opacity .12s ease,transform .12s ease,visibility .12s}
 .dd-help:hover .dd-helpPop,.dd-help:focus-within .dd-helpPop{opacity:1;visibility:visible;pointer-events:auto;transform:none}
-.dd-helpCard{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:var(--dsw-alias-surface-primary,#fff);border:0.5px solid var(--dsw-alias-border-l3,rgba(127,127,127,.22));box-shadow:0 12px 40px rgba(0,0,0,.22);text-align:left}
+.dd-helpCard{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:var(--dsw-alias-button-elevated-fill,#fff);border:0.5px solid var(--dsw-alias-border-l3,rgba(127,127,127,.22));box-shadow:0 12px 40px rgba(0,0,0,.22);text-align:left}
 .dd-helpTitle{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary,#111)}
 .dd-helpText{margin:0;font-size:12px;line-height:1.55;color:var(--dsw-alias-label-tertiary,#888)}
 .dd-helpPrompt{margin:0;padding:8px 10px;border-radius:8px;background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.1));font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--dsw-alias-label-secondary,#555);white-space:pre-wrap;word-break:break-word;max-height:132px;overflow:auto;user-select:text}
@@ -73,10 +73,10 @@ window.__ModuleLoader__.load({
 .dd-code{font:600 20px ui-monospace,monospace;letter-spacing:3px;color:var(--dsw-alias-brand-primary,#3d7bfd)}
 .dd-segment{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.12))}
 .dd-segmentButton{height:28px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--dsw-alias-label-tertiary,#888);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
-.dd-segmentButton.is-active{background:var(--dsw-alias-surface-primary,#fff);color:var(--dsw-alias-label-primary,#111);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.dd-segmentButton.is-active{background:var(--dsw-alias-button-elevated-fill,#fff);color:var(--dsw-alias-label-primary,#111);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .dd-countdown{font-size:12px;color:var(--dsw-alias-label-tertiary,#888);white-space:nowrap}
 .dd-modalBackdrop{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
-.dd-modal{display:flex;flex-direction:column;gap:12px;width:min(380px,90vw);padding:18px;border-radius:12px;background:var(--dsw-alias-surface-primary,#fff);box-shadow:0 12px 40px rgba(0,0,0,.28)}
+.dd-modal{display:flex;flex-direction:column;gap:12px;width:min(380px,90vw);padding:18px;border-radius:12px;background:var(--dsw-alias-button-elevated-fill,#fff);box-shadow:0 12px 40px rgba(0,0,0,.28)}
 .dd-modalTitle{margin:0;font-size:16px;font-weight:600;color:var(--dsw-alias-label-primary,#111)}
 .dd-modal .dd-desc strong{font-weight:600;color:var(--dsw-alias-label-primary,#111)}
 .dd-modalActions{display:flex;justify-content:flex-end;gap:8px}
